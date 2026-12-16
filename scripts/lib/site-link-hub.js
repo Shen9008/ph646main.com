@@ -10,6 +10,10 @@ const MONEY_PAGE_LINKS = [
   { phrase: 'table games', href: '/table-games/', title: 'PH646 RNG table games' },
   { phrase: 'welcome bonus', href: '/promotions/', title: 'PH646 150% welcome bonus' },
   { phrase: '150% up to ₱800', href: '/promotions/', title: 'PH646 welcome offer' },
+  { phrase: 'wagering requirements', href: '/news/casino-bonuses-australia-explained/', title: 'PH646 bonus terms explained' },
+  { phrase: 'withdrawal', href: '/news/withdrawal-guide-australia-online-casino/', title: 'PH646 withdrawal guide' },
+  { phrase: 'mobile casino', href: '/news/mobile-casino-australia-guide/', title: 'PH646 mobile play' },
+  { phrase: 'slot RTP', href: '/news/slot-rtp-explained-australia/', title: 'Slot RTP guide' },
   { phrase: 'GCash', href: '/news/deposit-methods-australia-casino/', title: 'PH646 GCash deposits' },
   { phrase: 'Maya', href: '/news/deposit-methods-australia-casino/', title: 'PH646 Maya deposits' },
   { phrase: 'help center', href: '/help-center/', title: 'PH646 login & cashier help' },
@@ -31,6 +35,10 @@ const INTERNAL_HUB_NAV = [
   { href: '/blog/', label: 'Blog' },
   { href: '/news/', label: 'Guides' },
   { href: '/about-us/', label: 'About' },
+  { href: '/news/withdrawal-guide-australia-online-casino/', label: 'Withdrawals' },
+  { href: '/news/slot-rtp-explained-australia/', label: 'Slot RTP' },
+  { href: '/terms-conditions/', label: 'Terms' },
+  { href: '/terms-conditions/#terms-s12', label: 'Privacy' },
   { href: '/responsible-gambling/', label: 'Responsible play' },
 ];
 
@@ -45,6 +53,7 @@ const EXTERNAL_TRUST_LINKS = [
   },
   { href: 'https://doh.gov.ph/', label: 'Department of Health (PH)' },
   { href: 'https://www.gamblingtherapy.org', label: 'Gambling Therapy' },
+  { href: 'https://www.begambleaware.org', label: 'BeGambleAware' },
 ];
 
 function escapeHtml(s) {
@@ -54,6 +63,58 @@ function escapeHtml(s) {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
+}
+
+function isInsideAnchor(before) {
+  const open = Math.max(before.lastIndexOf('<a '), before.lastIndexOf('<a>'));
+  const close = before.lastIndexOf('</a>');
+  if (open === -1) return false;
+  return close === -1 || open > close;
+}
+
+/**
+ * Link first in-body mentions of licence / RG orgs (E-E-A-T citations).
+ */
+function injectTrustCitations(html) {
+  if (!html || typeof html !== 'string') return html;
+  const rules = [
+    {
+      re: /\bALSI-202504032-FI2\b/gi,
+      replace: (m) =>
+        `<a href="https://anjouangaming.com/public-register/verify-a-licence/" target="_blank" rel="noopener noreferrer">${m}</a>`,
+    },
+    {
+      re: /\bAnjouan (?:Gaming|licen[cs]e)\b/gi,
+      replace: (m) =>
+        `<a href="https://anjouangaming.com/public-register/verify-a-licence/" target="_blank" rel="noopener noreferrer">${m}</a>`,
+    },
+    {
+      re: /\bPAGCOR\b/g,
+      replace: (m) =>
+        `<a href="https://www.pagcor.ph/regulatory/responsible-gaming.php" target="_blank" rel="noopener noreferrer">${m}</a>`,
+    },
+    {
+      re: /\bDepartment of Health\b/g,
+      replace: (m) =>
+        `<a href="https://doh.gov.ph/" target="_blank" rel="noopener noreferrer">${m}</a>`,
+    },
+    {
+      re: /\bGambling Therapy\b/g,
+      replace: (m) =>
+        `<a href="https://www.gamblingtherapy.org" target="_blank" rel="noopener noreferrer">${m}</a>`,
+    },
+  ];
+  let out = html;
+  for (const rule of rules) {
+    let used = 0;
+    out = out.replace(rule.re, (match, offset, full) => {
+      if (used >= 1) return match;
+      if (isInsideAnchor(full.substring(0, offset))) return match;
+      used += 1;
+      return rule.replace(match);
+    });
+  }
+  return out;
 }
 
 function postHref(post) {
@@ -67,7 +128,7 @@ function buildRelatedPostsHtml(relatedSlugs, blogsBySlug, currentSlug) {
     .filter((s) => s && s !== currentSlug)
     .map((s) => blogsBySlug[s])
     .filter(Boolean)
-    .slice(0, 6);
+    .slice(0, 8);
 
   if (!items.length) {
     return `<p class="blog-related-placeholder">More guides: <a href="/blog/">PH646 blog</a> · <a href="/news/">News hub</a> · <a href="/help-center/">Help center</a>.</p>`;
@@ -139,6 +200,7 @@ module.exports = {
   INTERNAL_HUB_NAV,
   EXTERNAL_TRUST_LINKS,
   postHref,
+  injectTrustCitations,
   buildRelatedPostsHtml,
   buildEeatNavHtml,
   buildContentHubSectionHtml,

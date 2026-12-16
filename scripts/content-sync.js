@@ -5,6 +5,7 @@ const path = require('path');
 const { fetchPosts, assertStrictSiteFilter } = require('./lib/fetch-posts.js');
 const { normalizePost, validatePost } = require('./lib/normalize-post.js');
 const { renderArticle } = require('./lib/render-article.js');
+const { enhanceBlogPostBySlug } = require('./enhance-site-links.js');
 const { generateSitemap } = require('./lib/generate-sitemap.js');
 const { fingerprintFromStrapiPost, postNeedsRefresh } = require('./lib/content-fingerprint.js');
 const { sortBlogsForIndex } = require('./lib/sort-blogs.js');
@@ -48,7 +49,7 @@ function toBlogsEntry(normalized, strapiPost) {
   return entry;
 }
 
-function getRelatedSlugs(blogs, currentSlug, opts = {}, limit = 3) {
+function getRelatedSlugs(blogs, currentSlug, opts = {}, limit = 5) {
   const searchIntent = (opts.searchIntent || 'informational').toLowerCase();
   const category = (opts.category || '').toLowerCase();
   const others = blogs.filter((b) => b.slug !== currentSlug);
@@ -166,6 +167,7 @@ function processOne(raw, blogs, mode) {
 
   console.log(`  - [${mode}] ${normalized.title} (${slug})`);
   renderArticle(normalized, { blogs });
+  enhanceBlogPostBySlug(slug, blogs);
 
   const entry = toBlogsEntry(normalized, raw);
   return upsertBlogsEntry(blogs, entry);

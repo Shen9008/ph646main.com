@@ -8,6 +8,7 @@ const { injectChrome } = require('./inline-chrome');
 const {
   buildEeatNavHtml,
   buildRelatedPostsHtml,
+  injectTrustCitations,
 } = require('./site-link-hub.js');
 
 const ROOT = path.resolve(__dirname, '../..');
@@ -156,11 +157,14 @@ function renderArticle(normalized, opts = {}) {
 
   const tocHtml = buildTocHtml(normalized.toc_json || []);
   const articleBodyRaw = ensureHtml(normalized.content || '');
+  const withTrust = injectTrustCitations(articleBodyRaw);
   const articleBody = opts.blogs?.length
-    ? injectInternalLinks(articleBodyRaw, opts.blogs, normalized.slug, {
+    ? injectInternalLinks(withTrust, opts.blogs, normalized.slug, {
         relatedSlugs: new Set(normalized.related_posts || []),
+        maxPostLinks: 10,
+        maxMoneyLinks: 5,
       })
-    : articleBodyRaw;
+    : withTrust;
   const faqScript = buildFaqSchemaScript(opts.faqItems || normalized.faq || []);
 
   const blogsMap = {};

@@ -7,6 +7,7 @@ const {
   buildContentHubSectionHtml,
   buildEeatNavHtml,
   buildRelatedPostsHtml,
+  injectTrustCitations,
 } = require('./lib/site-link-hub.js');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -79,10 +80,13 @@ function patchBlogArticle(filePath, blogs, blogsMap, force) {
 
   let inner = match[1];
   if (force) inner = stripAutoLinks(inner);
+  inner = injectTrustCitations(inner);
   const linked = injectInternalLinks(inner, blogs, slug, {
     relatedSlugs: new Set(entry.related_posts || []),
+    maxPostLinks: 10,
+    maxMoneyLinks: 5,
   });
-  if (inner !== linked) {
+  if (match[1] !== linked) {
     html = html.replace(match[1], linked);
   }
 
@@ -91,6 +95,11 @@ function patchBlogArticle(filePath, blogs, blogsMap, force) {
     html = html.replace(
       /<\/div>\s*\n\s*<section class="blog-post-page__cta\b/,
       `</div>\n\n${eeat}\n\n          <section class="blog-post-page__cta`
+    );
+  } else {
+    html = html.replace(
+      /<nav class="article-trust-nav"[\s\S]*?<\/nav>/,
+      buildEeatNavHtml().trim()
     );
   }
 
@@ -125,15 +134,25 @@ function patchNewsArticle(filePath, blogs, blogsMap, force) {
 
   let inner = match[1];
   if (force) inner = stripAutoLinks(inner);
+  inner = injectTrustCitations(inner);
   const relatedSlugs = new Set(entry?.related_posts || []);
-  const linked = injectInternalLinks(inner, blogs, slug, { relatedSlugs });
-  if (inner !== linked) html = html.replace(match[1], linked);
+  const linked = injectInternalLinks(inner, blogs, slug, {
+    relatedSlugs,
+    maxPostLinks: 10,
+    maxMoneyLinks: 5,
+  });
+  if (match[1] !== linked) html = html.replace(match[1], linked);
 
   if (!html.includes(EEAT_MARKER)) {
     const eeat = buildEeatNavHtml();
     html = html.replace(
       /(<div class="blog-article__content">[\s\S]*?<\/div>)/,
       `$1\n                    ${eeat.trim()}`
+    );
+  } else {
+    html = html.replace(
+      /<nav class="article-trust-nav"[\s\S]*?<\/nav>/,
+      buildEeatNavHtml().trim()
     );
   }
 
@@ -156,13 +175,30 @@ function patchNewsArticle(filePath, blogs, blogsMap, force) {
 
 function patchMoneyPage(filePath) {
   let html = fs.readFileSync(filePath, 'utf8');
-  if (!html.includes('<main') || html.includes(CONTENT_HUB_MARKER) || html.includes('seo-hub')) {
-    return { status: 'skip', reason: 'hub present or no main' };
+  if (!html.includes('<main')) {
+    return { status: 'skip', reason: 'no main' };
+  }
+  if (html.includes('seo-hub')) {
+    return { status: 'skip', reason: 'homepage seo-hub' };
   }
   const hub = buildContentHubSectionHtml();
-  html = html.replace(/\s*<\/main>/i, `\n${hub}\n    </main>`);
+  if (html.includes(CONTENT_HUB_MARKER)) {
+    html = html.replace(
+      /<section class="block block--alt content-hub"[\s\S]*?<\/section>/,
+      hub.trim()
+    );
+  } else {
+    html = html.replace(/\s*<\/main>/i, `\n${hub}\n    </main>`);
+  }
   fs.writeFileSync(filePath, html, 'utf8');
   return { status: 'updated' };
+}
+
+function enhanceBlogPostBySlug(slug, blogs) {
+  const filePath = path.join(ROOT, 'blog', slug, 'index.html');
+  if (!fs.existsSync(filePath)) return;
+  const map = blogsBySlug(blogs);
+  patchBlogArticle(filePath, blogs, map, false);
 }
 
 function main() {
@@ -212,4 +248,13 @@ function main() {
   );
 }
 
-main();
+if (require.main === module) {
+  main();
+}
+
+module.exports = {
+  enhanceBlogPostBySlug,
+  patchBlogArticle,
+  patchNewsArticle,
+  loadBlogs,
+};

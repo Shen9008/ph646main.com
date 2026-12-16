@@ -92,8 +92,8 @@ function injectFromEntries(html, entries, limits) {
  * Injects internal links into article body HTML.
  */
 function injectInternalLinks(html, blogs, currentSlug, opts = {}) {
-  const maxPostLinks = opts.maxPostLinks ?? 8;
-  const maxMoneyLinks = opts.maxMoneyLinks ?? 4;
+  const maxPostLinks = opts.maxPostLinks ?? 10;
+  const maxMoneyLinks = opts.maxMoneyLinks ?? 5;
   const maxPerSlug = opts.maxPerSlug ?? 1;
   const relatedSlugs =
     opts.relatedSlugs instanceof Set
