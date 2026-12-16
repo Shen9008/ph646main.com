@@ -5,6 +5,10 @@ const path = require('path');
 const { normalizePost, validatePost } = require('./normalize-post.js');
 const { injectInternalLinks } = require('./inject-internal-links.js');
 const { injectChrome } = require('./inline-chrome');
+const {
+  buildEeatNavHtml,
+  buildRelatedPostsHtml,
+} = require('./site-link-hub.js');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TEMPLATE_PATH = path.join(ROOT, 'scripts/templates/article.template.html');
@@ -159,6 +163,17 @@ function renderArticle(normalized, opts = {}) {
     : articleBodyRaw;
   const faqScript = buildFaqSchemaScript(opts.faqItems || normalized.faq || []);
 
+  const blogsMap = {};
+  if (opts.blogs?.length) {
+    for (const b of opts.blogs) blogsMap[b.slug] = b;
+  }
+  const relatedPostsHtml = buildRelatedPostsHtml(
+    normalized.related_posts || [],
+    blogsMap,
+    normalized.slug
+  );
+  const eeatNavHtml = buildEeatNavHtml();
+
   const keywords = normalized.focus_keyword || normalized.title;
 
   const replacements = {
@@ -183,6 +198,8 @@ function renderArticle(normalized, opts = {}) {
     '{{FOCUS_KEYWORD}}': normalized.focus_keyword || normalized.title,
     '{{TOC_HTML}}': tocHtml,
     '{{ARTICLE_BODY}}': articleBody,
+    '{{EEAT_NAV_HTML}}': eeatNavHtml,
+    '{{RELATED_POSTS_HTML}}': relatedPostsHtml,
     '{{SHARE_URL}}': baseUrl,
     '{{SHARE_URL_ENCODED}}': encodeURIComponent(baseUrl),
     '{{SHARE_TITLE}}': shareTitle,

@@ -34,6 +34,21 @@
 /terms-conditions /terms-conditions/ 301
 /table-games /table-games/ 301
 /news /news/ 301
+/blog /blog/ 301
+/faq /help-center/ 301
+/faq/ /help-center/ 301
+/payments /news/deposit-methods-australia-casino/ 301
+/payments/ /news/deposit-methods-australia-casino/ 301
+/app /news/mobile-casino-australia-guide/ 301
+/app/ /news/mobile-casino-australia-guide/ 301
+/privacy /terms-conditions/#terms-s12 301
+/privacy/ /terms-conditions/#terms-s12 301
+/sports /sports-betting/ 301
+/sports/ /sports-betting/ 301
+/about /about-us/ 301
+/about/ /about-us/ 301
+/terms /terms-conditions/ 301
+/terms/ /terms-conditions/ 301
 
 # Directory index.html - prevent duplicate content (same page served at /path and /path/index.html)
 /slots/index.html /slots/ 301
@@ -46,6 +61,7 @@
 /terms-conditions/index.html /terms-conditions/ 301
 /table-games/index.html /table-games/ 301
 /news/index.html /news/ 301
+/blog/index.html /blog/ 301
 /news/*/index.html /news/:splat/ 301
 
 # News articles - trailing slash (no slash to canonical with slash)

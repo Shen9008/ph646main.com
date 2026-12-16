@@ -97,6 +97,9 @@ body.layout-v2 .footer {
 }
 
 /* Sidebar - fixed left nav (override style.css), white background for clear logo & text visibility */
+body.layout-v2 .site-header {
+    display: contents;
+}
 body.layout-v2 aside.sidebar,
 body.layout-v2 .sidebar {
     position: fixed;

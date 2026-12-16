@@ -43,6 +43,21 @@ function decorateCardImages(html) {
   );
 }
 
+function refreshInlinedChrome(html) {
+  const header = readPartial('header.html');
+  const footer = readPartial('footer.html');
+  let out = html.replace(/\r\n/g, '\n');
+  out = out.replace(
+    /<div id="partial-header">[\s\S]*?<\/aside>\s*<\/header>\s*<\/div>|<div id="partial-header">[\s\S]*?<\/aside>\s*<\/div>/i,
+    wrapPlaceholder('partial-header', header, 4)
+  );
+  out = out.replace(
+    /<div id="partial-footer">[\s\S]*?<\/footer>\s*<\/div>/i,
+    wrapPlaceholder('partial-footer', footer, 4)
+  );
+  return decorateCardImages(out);
+}
+
 function injectChrome(html) {
   const header = readPartial('header.html');
   const footer = readPartial('footer.html');
@@ -81,4 +96,4 @@ function injectChrome(html) {
   return decorateCardImages(out);
 }
 
-module.exports = { injectChrome, decorateCardImages };
+module.exports = { injectChrome, refreshInlinedChrome, decorateCardImages };

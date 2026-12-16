@@ -75,6 +75,11 @@ document.addEventListener('DOMContentLoaded', function () {
             items.push(li);
         });
 
+        if (list.children.length > 0) {
+            if (placeholder) placeholder.hidden = true;
+            list.hidden = false;
+            return;
+        }
         if (!items.length) {
             if (placeholder) {
                 placeholder.textContent = 'More guides are available from the News hub.';

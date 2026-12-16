@@ -28,11 +28,13 @@ document.addEventListener('DOMContentLoaded', function () {
         return d.toLocaleDateString('en-AU', { month: 'short', day: 'numeric', year: 'numeric' });
     }
 
+    var hubPage = document.body.getAttribute('data-page') || 'news';
+
     function articleHref(post) {
         if (post.article_path === 'blog') {
-            return '../blog/' + encodeURIComponent(post.slug) + '/';
+            return (hubPage === 'blog' ? '' : '../blog/') + encodeURIComponent(post.slug) + '/';
         }
-        return encodeURIComponent(post.slug) + '/';
+        return (hubPage === 'blog' ? '../news/' : '') + encodeURIComponent(post.slug) + '/';
     }
 
     function cardImageSrc(post) {
@@ -206,6 +208,11 @@ document.addEventListener('DOMContentLoaded', function () {
         .then(function (data) {
             if (!Array.isArray(data)) throw new Error('data');
             var sorted = sortPosts(data);
+            if (hubPage === 'blog') {
+                sorted = sorted.filter(function (p) { return p.article_path === 'blog'; });
+            } else if (hubPage === 'news') {
+                sorted = sorted.filter(function (p) { return p.article_path !== 'blog'; });
+            }
             var total = sorted.length;
             var totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
             var rawPage = parsePage();

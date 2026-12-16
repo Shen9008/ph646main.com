@@ -34,6 +34,8 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="{{CANONICAL_URL}}">
   <meta property="og:image" content="{{OG_IMAGE}}">
+    <meta property="og:image:width" content="567">
+    <meta property="og:image:height" content="557">
   <meta property="og:site_name" content="PH646">
   <meta property="og:locale" content="en_PH">
   <meta property="article:published_time" content="{{PUBLISHED_DATE_ISO}}">
@@ -57,9 +59,9 @@
     "datePublished": "{{PUBLISHED_DATE_ISO}}",
     "dateModified": "{{UPDATED_DATE_ISO}}",
     "author": {
-      "@type": "Organization",
-      "name": "PH646 Editorial Team",
-      "url": "{{SITE_ORIGIN}}/"
+      "@type": "Person",
+      "name": "Jonathan Beh",
+      "url": "{{SITE_ORIGIN}}/about-us/"
     },
     "publisher": {
       "@type": "Organization",
@@ -174,10 +176,12 @@
             {{ARTICLE_BODY}}
           </div>
 
+{{EEAT_NAV_HTML}}
+
           <section class="blog-post-page__cta cta-banner" aria-label="Play at PH646">
             <div class="blog-post-page__cta-inner">
               <h2 class="blog-post-page__cta-title">Ready to play on PH646?</h2>
-              <p class="blog-post-page__cta-text">Use your <strong>PH646 login</strong> on <strong>ph646main.com</strong> for slots, live casino, sports and promotions — always within limits you set.</p>
+              <p class="blog-post-page__cta-text">Explore <a href="/slots/">PH646 slots</a>, <a href="/live-casino/">live casino</a>, <a href="/sports-betting/">sports</a>, and <a href="/help-center/">login help</a> on this independent guide. Use your <strong>PH646 login</strong> responsibly — 18+ only.</p>
               <div class="blog-post-page__cta-actions hero__actions">
                 <a href="https://reffpa.com/L?tag=d_5501493m_1236c_&amp;site=5501493&amp;ad=1236" class="btn btn--primary" target="_blank" rel="noopener noreferrer sponsored">Claim PH646 welcome bonus</a>
                 <a href="/responsible-gambling/" class="btn btn--outline">Responsible gambling</a>
@@ -187,8 +191,7 @@
 
           <section class="blog-related blog-post-page__related" id="related-posts" aria-labelledby="related-heading">
             <h2 id="related-heading" class="section__title blog-related__title">Related guides</h2>
-            <p class="blog-related-placeholder">Loading related guides…</p>
-            <ul class="blog-related-list" hidden></ul>
+            {{RELATED_POSTS_HTML}}
           </section>
         </article>
 
@@ -210,7 +213,8 @@
             <div class="blog-post-sidebar__promo">
               <p class="blog-post-sidebar__promo-brand">PH646</p>
               <p class="blog-post-sidebar__promo-text">Welcome bonus · PHP match + free spins on selected slots</p>
-              <a href="/promotions/" class="blog-post-sidebar__promo-btn">View promotions</a>
+              <a href="/promotions/" class="blog-post-sidebar__promo-btn">Promotions</a>
+              <a href="/help-center/" class="blog-post-sidebar__promo-btn blog-post-sidebar__promo-btn--ghost">Help center</a>
             </div>
           </div>
         </aside>

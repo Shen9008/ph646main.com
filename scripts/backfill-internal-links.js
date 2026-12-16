@@ -13,7 +13,7 @@ const PROSE_REGEX =
 const PROSE_REGEX_ALT =
   /<div class="article-prose(?: [^"]*)?">\s*([\s\S]*?)\s*<\/div>\s*\n\s*<section class="[^"]*\bblog-inline-cta\b[^"]*"/;
 
-const STRIP_INTERNAL_LINKS_RE = /<a href="\/blog\/[^"]+\/"[^>]*>([^<]+)<\/a>/g;
+const STRIP_INTERNAL_LINKS_RE = /<a href="\/(?:blog|news)\/[^"]+\/"[^>]*>([^<]+)<\/a>/g;
 
 function getArticlePaths() {
   const entries = fs.readdirSync(BLOG_DIR, { withFileTypes: true });
